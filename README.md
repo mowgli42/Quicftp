@@ -251,6 +251,23 @@ The project uses **libcurl** (built with HTTP/3 support via ngtcp2 + nghttp3 + O
 └─────────────────────────┘      └─────────────────────────┘
 ```
 
+### Primary upload flow
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant CLI as quicftpclient
+  participant Curl as libcurl (HTTP/3)
+  participant Caddy as Caddy WebDAV
+  User->>CLI: upload local.dat
+  CLI->>Curl: CURLOPT_UPLOAD + CURL_HTTP_VERSION_3
+  Curl->>Caddy: PUT /files/local.dat (QUIC)
+  Caddy->>Caddy: Store under /data/files
+  Caddy-->>Curl: 2xx
+  Curl-->>CLI: TransferResult ok
+  CLI-->>User: Uploaded local.dat (N bytes)
+```
+
 **Key design choices:**
 - **Client**: `quicftp::Client` wraps libcurl, using `curl_easy` for single transfers and `curl_multi` for parallel transfers. All QUIC/TLS handshake, stream management, and connection logic is handled by libcurl.
 - **Server**: Caddy with the WebDAV module handles file uploads (PUT) and downloads (GET) over HTTP/3. Runs in Docker for easy deployment.

@@ -22,3 +22,6 @@ t_*.txt
 certs/*-key.pem
 *.key
 *.pem.key
+
+# Cursor agent debug dumps
+.cursor/debug.log
