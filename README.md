@@ -263,7 +263,7 @@ sequenceDiagram
     CLI->>Client: upload_file(local, remote)
     Client->>Curl: curl_easy_setopt + perform
     Curl->>Caddy: QUIC handshake + TLS
-    Curl->>Caddy: PUT /remote (file bytes)
+    Curl->>Caddy: PUT /files/{remote} (file bytes)
     Caddy-->>Curl: 201 Created
     Curl-->>Client: CURLE_OK + size
     Client-->>CLI: TransferResult success
