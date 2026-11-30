@@ -242,13 +242,31 @@ PASS: CLI --version
 The project uses **libcurl** (built with HTTP/3 support via ngtcp2 + nghttp3 + OpenSSL) as the client transport layer, and **Caddy** in a Docker container as the QUIC-capable server. This replaced an earlier custom ngtcp2 QUIC stack that was complex and hard to maintain.
 
 ```
-┌─────────────────────────┐      ┌─────────────────────────┐
+┌────────────────────────┐      ┌────────────────────────┐
 │        Client           │      │         Server          │
 │ (quicftp::Client + CLI) │      │   (Caddy Container)     │
 │           ▼             │      │            ▼            │
 │        libcurl          │◄────►│         WebDAV          │
 │ (HTTP/3 + ngtcp2 + SSL) │ QUIC │   (HTTP/3 + TLS)        │
-└─────────────────────────┘      └─────────────────────────┘
+└────────────────────────┘      └────────────────────────┘
+```
+
+### Primary Upload Sequence
+
+```mermaid
+sequenceDiagram
+    participant CLI as quicftpclient CLI
+    participant Client as quicftp::Client
+    participant Curl as libcurl (HTTP/3)
+    participant Caddy as Caddy WebDAV
+
+    CLI->>Client: upload_file(local, remote)
+    Client->>Curl: curl_easy_setopt + perform
+    Curl->>Caddy: QUIC handshake + TLS
+    Curl->>Caddy: PUT /remote (file bytes)
+    Caddy-->>Curl: 201 Created
+    Curl-->>Client: CURLE_OK + size
+    Client-->>CLI: TransferResult success
 ```
 
 **Key design choices:**
