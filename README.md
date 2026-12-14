@@ -2,15 +2,36 @@
 
 File transfer over QUIC protocol - A C++ library and CLI tool for rapid, reliable file transfers using the HTTP/3 protocol.
 
-## Project Description
+Quicftp provides a C++ client library and `quicftpclient` CLI for upload, download, directory ops, one-way sync, resume, checksums, and chunked transfers against a Caddy WebDAV server over HTTP/3.
 
-Quicftp provides a C++ client library and command-line tools for file transfer operations over the QUIC (HTTP/3) protocol. It leverages **Caddy** as a robust, production-grade QUIC server and **libcurl** for the client implementation.
+## Screenshots
+
+CLI help covering the transfer-operations commands:
+
+![quicftpclient --help](docs/screenshots/01-help.png)
+
+Create a remote directory, upload a file, move it, and list:
+
+![mkdir / upload / ls](docs/screenshots/02-mkdir-ls-upload.png)
+
+Progress with rate, plus a chunked upload:
+
+![progress and chunked upload](docs/screenshots/03-progress-chunked.png)
+
+Dry-run sync, then a real `sync push`:
+
+![sync push dry-run and apply](docs/screenshots/04-sync-push.png)
+
+Resume a half-downloaded file:
+
+![resume download](docs/screenshots/05-resume.png)
 
 ## Features
 
 - ✅ **HTTP/3 Support**: Uses QUIC transport via HTTP/3.
 - ✅ **Secure**: TLS encryption enabled by default.
 - ✅ **Parallel Transfers**: Multiple files can be transferred simultaneously.
+- ✅ **Resume, sync, checksums, chunked upload**: Range resume, `sync push|pull`, SHA-256 sidecars, multipart assemble.
 - ✅ **Containerized Server**: Caddy-based server runs in Docker for easy deployment.
 - ✅ **Simplified Architecture**: Removed complex custom QUIC stack in favor of industry standards.
 
@@ -190,27 +211,30 @@ Downloaded other.txt (13 bytes)
 ### Progress Reporting
 ```
 $ ./build/quicftpclient --progress localhost:443 upload large_file.bin
-  large_file.bin: 51% (262144/512000 bytes)
+  large_file.bin: 262144/512000 (51%) 120000 B/s ETA 2s
   ...
-  large_file.bin: 100% (512000/512000 bytes)
 Uploaded large_file.bin (512000 bytes)
+```
+
+### Directory ops and sync
+```
+$ ./build/quicftpclient localhost:443 mkdir demos
+Created demos
+$ ./build/quicftpclient --dry-run localhost:443 sync push ./sync_src remote_tree
+upload remote_tree/a.txt (missing on destination)
 ```
 
 ## Testing
 
-### Unit Tests (31 tests)
+### Unit Tests
 ```bash
 cd build
 cmake -DCMAKE_CXX_COMPILER=g++ -DBUILD_TESTING=ON ..
 make -j$(nproc)
 ctest --output-on-failure
 ```
-```
-100% tests passed, 0 tests failed out of 31
-Total Test time (real) =   0.14 sec
-```
 
-### Integration Tests (8 tests)
+### Integration Tests
 Requires Docker for the Caddy server:
 ```bash
 # Build server image first
@@ -219,17 +243,12 @@ docker build -t quicftp-caddy ./docker/caddy
 # Run integration tests
 bash scripts/integration_test.sh
 ```
-```
-=== Quicftp Integration Tests ===
-PASS: Single file upload
-PASS: Single file download (content verified)
-PASS: Parallel upload (3 files)
-PASS: Parallel download (3 files)
-PASS: Large file transfer (checksum: ef45f34c91a6deb7bca84b9ec5985b2f)
-PASS: 404 error handling (no partial file)
-PASS: CLI --help
-PASS: CLI --version
-=== Results: 8 passed, 0 failed ===
+
+### Regenerate README screenshots
+```bash
+# starts a local HTTPS demo WebDAV server, captures CLI output to docs/screenshots/
+python3 scripts/demo_mock_server.py &   # QUICFTP_DEMO_ROOT=/tmp/demo QUICFTP_DEMO_PORT=8443
+# then run the capture commands in scripts/render_terminal_png.py (see commit history / docs/screenshots)
 ```
 
 ## Architecture

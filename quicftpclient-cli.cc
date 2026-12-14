@@ -11,7 +11,8 @@
 static void print_usage(const char* program) {
   std::cerr
       << "Usage: " << program
-      << " [options] <server> <command> [args...]\n\n"
+      << " [options] <server> <command> [args...]\n"
+      << "\n"
       << "Commands:\n"
       << "  upload <file...>              Upload files\n"
       << "  download <file...>            Download files\n"
