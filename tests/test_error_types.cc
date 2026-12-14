@@ -17,7 +17,7 @@ TEST(ErrorCodeTest, AllCodesHaveStrings) {
         ErrorCode::FileNotFound, ErrorCode::FileOpenError, ErrorCode::UploadFailed,
         ErrorCode::DownloadFailed, ErrorCode::ServerError, ErrorCode::Timeout,
         ErrorCode::SSLError, ErrorCode::NotConnected, ErrorCode::InvalidArgument,
-        ErrorCode::Unknown
+        ErrorCode::ChecksumMismatch, ErrorCode::Cancelled, ErrorCode::Unknown
     };
     for (auto code : codes) {
         const char* str = error_code_str(code);

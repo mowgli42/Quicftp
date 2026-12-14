@@ -77,20 +77,15 @@ Server starts with HTTP/1.1, HTTP/2, and HTTP/3 support:
 ### CLI Reference
 ```
 $ ./build/quicftpclient --help
-Usage: ./build/quicftpclient [options] <server> <upload|download> <file1> [file2 ...]
+Usage: ./build/quicftpclient [options] <server> <command> [args...]
 
-Options:
-  --help              Show this help message
-  --version           Show version
-  --verbose           Enable verbose output
-  --insecure          Disable TLS certificate verification
-  --ca-cert <path>    Path to CA certificate for TLS verification
-  --cert <path>       Path to client certificate
-  --key <path>        Path to client private key
-  --progress          Show transfer progress
+Commands: upload, download, ls, mkdir, rm, mv, sync push|pull, abort
+
+Options include --progress, --resume/--no-resume, --checksum,
+--dry-run, --delete, --chunk-size, --transfers, --retries, --config, --bwlimit.
 
 $ ./build/quicftpclient --version
-quicftpclient 0.2.0
+quicftpclient 0.3.0
 ```
 
 ### Single File Upload
