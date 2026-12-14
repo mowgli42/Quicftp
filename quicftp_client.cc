@@ -101,6 +101,10 @@ size_t write_string_cb(void* ptr, size_t size, size_t nmemb, void* userdata) {
   return size * nmemb;
 }
 
+size_t discard_write_cb(void*, size_t size, size_t nmemb, void*) {
+  return size * nmemb;
+}
+
 size_t read_data_cb(char* ptr, size_t size, size_t nmemb, void* stream) {
   auto* in = static_cast<std::istream*>(stream);
   in->read(ptr, static_cast<std::streamsize>(size * nmemb));
@@ -183,6 +187,9 @@ public:
       curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
       curl_easy_setopt(curl, CURLOPT_DEBUGFUNCTION, debug_cb);
     }
+    // Never dump HTTP response bodies to stdout (PUT/MKCOL/etc. often return text).
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, discard_write_cb);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, nullptr);
     curl_easy_setopt(curl, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_3);
     if (insecure_) {
       curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
@@ -382,6 +389,7 @@ public:
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data_cb);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &out);
+    curl_easy_setopt(curl, CURLOPT_HTTPGET, 1L);
     struct curl_slist* headers = nullptr;
     if (!range_header.empty()) {
       headers = curl_slist_append(headers, range_header.c_str());
