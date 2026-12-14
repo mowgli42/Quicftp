@@ -1,7 +1,7 @@
 Feature: File transfer over HTTP/3
   Behavior scenarios for the quicftp CLI against the Caddy WebDAV test server.
   These mirror scripts/integration_test.sh and the README usage examples.
-  Specs: openspec/specs/file-transfer/spec.md
+  Specs: openspec/specs/file-transfer/spec.md, openspec/specs/transfer-operations/spec.md
   Tracking: Beads (bd) — do not duplicate OpenSpec or Beads here.
 
   Background:
@@ -47,3 +47,24 @@ Feature: File transfer over HTTP/3
     When I run "quicftpclient localhost:443 download nonexistent_xyz_test.bin"
     Then the output contains "404"
     And the local file "nonexistent_xyz_test.bin" does not exist
+
+  Scenario: List and mkdir
+    When the user creates a remote directory
+    And the user lists the remote root
+    Then the directory name appears in the listing
+
+  Scenario: Resume a partial download
+    Given a remote file and a local partial of half its size
+    When the user downloads with resume enabled
+    Then the local file matches the remote size
+
+  Scenario: Sync dry-run does not upload
+    Given a local directory with a new file
+    When the user runs sync push --dry-run
+    Then the plan lists an upload
+    And the remote object is not created
+
+  Scenario: Chunked upload assembles
+    Given a local file larger than the chunk size
+    When the user uploads with --chunk-size
+    Then a subsequent download matches the original checksum

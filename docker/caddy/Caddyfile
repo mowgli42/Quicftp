@@ -10,6 +10,12 @@ localhost {
     # Use self-signed certs for internal testing
     tls internal
 
+    # Chunk assemble (must be before general WebDAV)
+    @assemble path_regexp assemble ^/files/\.quicftp/uploads/[^/]+/complete/?$
+    handle @assemble {
+        reverse_proxy 127.0.0.1:9999
+    }
+
     # Handle file uploads via WebDAV
     route /files/* {
         webdav {

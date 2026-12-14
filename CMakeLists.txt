@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(Quicftp VERSION 0.2.0 LANGUAGES CXX)
+project(Quicftp VERSION 0.3.0 LANGUAGES CXX)
 
 # C++ standard
 set(CMAKE_CXX_STANDARD 17)
@@ -33,25 +33,29 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 # Client library
 if(BUILD_CLIENT)
-    add_library(quicftp_client STATIC 
+    find_package(OpenSSL REQUIRED)
+
+    add_library(quicftp_client STATIC
         quicftp_client.cc
+        quicftp_ops.cc
     )
-    
+    target_link_libraries(quicftp_client PUBLIC OpenSSL::Crypto)
+
     if(EXISTS "${DEPS_DIR}")
-        target_link_libraries(quicftp_client 
+        target_link_libraries(quicftp_client PUBLIC
             ${CURL_LIBRARY}
-            OpenSSL::SSL 
-            OpenSSL::Crypto
+            OpenSSL::SSL
             ZLIB::ZLIB
             Threads::Threads
-            -ldl -lpthread
+            dl
+            pthread
         )
     else()
-        target_link_libraries(quicftp_client CURL::libcurl)
+        target_link_libraries(quicftp_client PUBLIC CURL::libcurl)
     endif()
-    
+
     add_executable(quicftpclient quicftpclient-cli.cc)
-    target_link_libraries(quicftpclient quicftp_client)
+    target_link_libraries(quicftpclient PRIVATE quicftp_client)
 endif()
 
 # Testing
@@ -70,6 +74,7 @@ if(BUILD_TESTING)
     add_executable(quicftp_tests
         tests/test_client.cc
         tests/test_error_types.cc
+        tests/test_ops.cc
     )
     target_link_libraries(quicftp_tests
         quicftp_client
