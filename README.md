@@ -2,7 +2,7 @@
 
 File transfer over QUIC protocol - A C++ library and CLI tool for rapid, reliable file transfers using the HTTP/3 protocol.
 
-Quicftp provides a C++ client library and `quicftpclient` CLI for upload, download, directory ops, one-way sync, resume, checksums, and chunked transfers against a Caddy WebDAV server over HTTP/3.
+Quicftp provides a C++ client library and **`qfc`** (QuicFiletransferClient) CLI — also built as `quicftpclient` — for upload, download, directory ops, one-way sync, resume, checksums, and chunked transfers against a Caddy WebDAV server over HTTP/3. Run `qfc` with no arguments for guided interactive transfers.
 
 ## Screenshots
 
@@ -97,17 +97,35 @@ Server starts with HTTP/1.1, HTTP/2, and HTTP/3 support:
 
 ### CLI Reference
 ```
-$ ./build/quicftpclient --help
-Usage: ./build/quicftpclient [options] <server> <command> [args...]
+$ ./build/qfc --help
+Usage: ./build/qfc [options] <server> <command> [args...]
+       ./build/qfc                  Interactive mode (no args)
 
 Commands: upload, download, ls, mkdir, rm, mv, sync push|pull, abort
 
-Options include --progress, --resume/--no-resume, --checksum,
+Options include --interactive, --progress, --resume/--no-resume, --checksum,
 --dry-run, --delete, --chunk-size, --transfers, --retries, --config, --bwlimit.
 
-$ ./build/quicftpclient --version
-quicftpclient 0.3.0
+$ ./build/qfc --version
+qfc (QuicFiletransferClient) 0.3.0
 ```
+
+### Interactive mode (`qfc`)
+With no arguments, `qfc` walks remote → local folder → destination → scope
+(all files / sync / individual), shows progress, recovers misspelled paths with
+“Did you mean?”, then asks **another transfer** or **quit**.
+
+```
+$ ./build/qfc
+qfc (QuicFiletransferClient) 0.3.0  ·  interactive
+Remote [localhost:443]:
+Local folder [.]:
+…
+  [a] another transfer   [q] quit
+Enter choice [a]: q
+```
+
+Flag mode (`qfc <server> <command> …`) is unchanged; `quicftpclient` remains a compatibility binary.
 
 ### Single File Upload
 ```

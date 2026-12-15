@@ -120,6 +120,11 @@ struct PropfindItem {
 std::vector<PropfindItem> parse_propfind_xml(const std::string& xml,
                                             const std::string& files_prefix = "/files/");
 
+// Rank candidates by edit distance to `typed` (best first). Skips exact empty typed.
+std::vector<std::string> rank_path_suggestions(const std::string& typed,
+                                              const std::vector<std::string>& candidates,
+                                              size_t limit = 3);
+
 }  // namespace quicftp
 
 #endif
