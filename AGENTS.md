@@ -28,6 +28,7 @@ Shared health pack in `.cursor/skills/` + `.cursor/rules/`.
 
 - Build: `mkdir -p build && cd build && cmake -DCMAKE_CXX_COMPILER=g++ .. && make`
 - Unit tests: `cd build && cmake -DBUILD_TESTING=ON .. && make && ctest --output-on-failure`
+- Interactive CLI: `./build/qfc` (no args) — QuicFiletransferClient guided prompts
 - Integration: `docker build -t quicftp-caddy ./docker/caddy && bash scripts/integration_test.sh`
 - Optional HTTP/3 deps: `./scripts/build_curl_http3.sh`
 - Secrets: `bash scripts/scan-secrets.sh .`
@@ -57,7 +58,8 @@ Shared health pack in `.cursor/skills/` + `.cursor/rules/`.
 
 ## House vocabulary
 
-- quicftpclient — CLI binary. Do not say "ftp client" generically.
+- qfc — primary CLI binary (QuicFiletransferClient). `quicftpclient` is the compatibility alias.
+- quicftpclient — legacy CLI name; same binary behavior as `qfc`. Do not say "ftp client" generically.
 - Parallel transfers — curl_multi batch. Do not invent custom queues.
 - Phase 2 — production-ready features (TLS, errors, progress, bandwidth) already done.
 

@@ -1,5 +1,6 @@
 #include "quicftp_client.h"
 #include "quicftp_ops.h"
+#include "qfc_interactive.h"
 
 #include <chrono>
 #include <cstring>
@@ -12,6 +13,9 @@ static void print_usage(const char* program) {
   std::cerr
       << "Usage: " << program
       << " [options] <server> <command> [args...]\n"
+      << "       " << program << "                  Interactive mode (no args)\n"
+      << "\n"
+      << "qfc (QuicFiletransferClient) — also installed as quicftpclient.\n"
       << "\n"
       << "Commands:\n"
       << "  upload <file...>              Upload files\n"
@@ -26,6 +30,7 @@ static void print_usage(const char* program) {
       << "Options:\n"
       << "  --help                 Show this help\n"
       << "  --version              Show version\n"
+      << "  --interactive          Guided prompts (same as no args)\n"
       << "  --verbose              Verbose output\n"
       << "  --insecure             Disable TLS verification\n"
       << "  --ca-cert <path>       CA certificate\n"
@@ -44,7 +49,9 @@ static void print_usage(const char* program) {
       << "  --bwlimit <bytes/s>    Cap upload and download rate\n";
 }
 
-static void print_version() { std::cout << "quicftpclient 0.3.0\n"; }
+static void print_version() {
+  std::cout << "qfc (QuicFiletransferClient) 0.3.0\n";
+}
 
 struct ProgressState {
   std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
@@ -76,6 +83,8 @@ static void progress_callback(const std::string& file, size_t transferred, size_
 }
 
 int main(int argc, char* argv[]) {
+  if (argc <= 1) return quicftp::run_interactive();
+
   std::string server, mode;
   std::vector<std::string> args;
   std::string cert_path, key_path, ca_cert_path, config_path;
@@ -99,6 +108,8 @@ int main(int argc, char* argv[]) {
     } else if (arg == "--version") {
       print_version();
       return 0;
+    } else if (arg == "--interactive") {
+      return quicftp::run_interactive();
     } else if (arg == "--verbose" || arg == "-v") {
       verbose = true;
     } else if (arg == "--insecure" || arg == "-k") {

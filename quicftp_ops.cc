@@ -426,4 +426,62 @@ std::vector<PropfindItem> parse_propfind_xml(const std::string& xml,
   return items;
 }
 
+namespace {
+
+size_t edit_distance(const std::string& a, const std::string& b) {
+  const size_t n = a.size(), m = b.size();
+  std::vector<size_t> prev(m + 1), cur(m + 1);
+  for (size_t j = 0; j <= m; ++j) prev[j] = j;
+  for (size_t i = 1; i <= n; ++i) {
+    cur[0] = i;
+    for (size_t j = 1; j <= m; ++j) {
+      size_t cost = a[i - 1] == b[j - 1] ? 0 : 1;
+      cur[j] = std::min({prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost});
+    }
+    prev.swap(cur);
+  }
+  return prev[m];
+}
+
+std::string basename_of(const std::string& path) {
+  auto pos = path.find_last_of('/');
+  if (pos == std::string::npos) return path;
+  if (pos + 1 >= path.size()) return path;
+  return path.substr(pos + 1);
+}
+
+}  // namespace
+
+std::vector<std::string> rank_path_suggestions(const std::string& typed,
+                                              const std::vector<std::string>& candidates,
+                                              size_t limit) {
+  if (typed.empty() || candidates.empty() || limit == 0) return {};
+  struct Scored {
+    size_t dist;
+    std::string path;
+  };
+  std::vector<Scored> scored;
+  scored.reserve(candidates.size());
+  const std::string typed_base = basename_of(typed);
+  for (const auto& c : candidates) {
+    if (c == typed) continue;
+    size_t d = std::min(edit_distance(typed, c), edit_distance(typed_base, basename_of(c)));
+    // Ignore wild mismatches (more than half the longer string, min 3).
+    size_t longer = std::max(typed.size(), c.size());
+    size_t max_d = std::max<size_t>(3, longer / 2);
+    if (d > max_d) continue;
+    scored.push_back({d, c});
+  }
+  std::sort(scored.begin(), scored.end(), [](const Scored& x, const Scored& y) {
+    if (x.dist != y.dist) return x.dist < y.dist;
+    return x.path < y.path;
+  });
+  std::vector<std::string> out;
+  for (const auto& s : scored) {
+    out.push_back(s.path);
+    if (out.size() >= limit) break;
+  }
+  return out;
+}
+
 }  // namespace quicftp

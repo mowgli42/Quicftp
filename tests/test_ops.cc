@@ -173,3 +173,14 @@ TEST(PropfindTest, ParsesBasicResponse) {
   }
   EXPECT_TRUE(found);
 }
+
+TEST(PathSuggestTest, RanksTyposFirst) {
+  std::vector<std::string> cands = {"/archive/2026", "/archive", "/incoming", "/exports"};
+  auto s = rank_path_suggestions("/archvie/2026", cands, 3);
+  ASSERT_FALSE(s.empty());
+  EXPECT_EQ(s.front(), "/archive/2026");
+}
+
+TEST(PathSuggestTest, EmptyTypedYieldsNothing) {
+  EXPECT_TRUE(rank_path_suggestions("", {"a", "b"}, 3).empty());
+}

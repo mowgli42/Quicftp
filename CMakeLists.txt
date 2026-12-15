@@ -54,7 +54,10 @@ if(BUILD_CLIENT)
         target_link_libraries(quicftp_client PUBLIC CURL::libcurl)
     endif()
 
-    add_executable(quicftpclient quicftpclient-cli.cc)
+    add_executable(qfc quicftpclient-cli.cc qfc_interactive.cc)
+    target_link_libraries(qfc PRIVATE quicftp_client)
+    # Compatibility alias for scripts / CI that still call quicftpclient
+    add_executable(quicftpclient quicftpclient-cli.cc qfc_interactive.cc)
     target_link_libraries(quicftpclient PRIVATE quicftp_client)
 endif()
 
@@ -87,7 +90,7 @@ if(BUILD_TESTING)
 endif()
 
 # Installation
-install(TARGETS quicftpclient
+install(TARGETS qfc quicftpclient
     RUNTIME DESTINATION bin
 )
 
