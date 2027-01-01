@@ -2,9 +2,11 @@
 # Generate test certificates for Quicftp development.
 # Private keys are gitignored. Never commit *-key.pem files.
 
-set -e
+set -euo pipefail
 
-CERT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+out_arg="${1:-${CERT_DIR:-$SCRIPT_DIR}}"
+CERT_DIR="$(mkdir -p "$out_arg" && cd "$out_arg" && pwd)"
 cd "$CERT_DIR"
 
 echo "Generating local-only test certificates for Quicftp..."
