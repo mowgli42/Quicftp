@@ -182,6 +182,8 @@ $ md5sum test_5mb_orig.bin test_5mb.bin
 
 ### C++ API
 
+Generate dev client certificates first: `./scripts/gen-certs.sh` (writes gitignored files under `certs/`).
+
 ```cpp
 #include "quicftp_client.h"
 
@@ -189,7 +191,7 @@ quicftp::Client client;
 
 // Connect to server
 if (client.connect("https://localhost:443")) {
-    // Authenticate (Client Cert - optional)
+    // Authenticate (Client Cert - optional; paths from ./scripts/gen-certs.sh)
     client.authenticate("certs/client-cert.pem", "certs/client-key.pem");
 
     // Upload

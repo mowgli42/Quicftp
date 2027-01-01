@@ -36,7 +36,7 @@ Shared health pack in `.cursor/skills/` + `.cursor/rules/`.
 
 ## Hard prohibitions
 
-- Do not commit private keys, `*-key.pem`, `*.key`, or `BEGIN … PRIVATE KEY`. Generate with `certs/generate_certs.sh`; keys stay gitignored. Public certs OK.
+- Do not commit private keys, `certs/*.pem`, `*.key`, or `BEGIN … PRIVATE KEY`. Generate locally with `./scripts/gen-certs.sh` (see `certs/README.md`).
 - Do not reintroduce custom ngtcp2 QUIC stack. Use libcurl + Caddy.
 - Do not invent CLI flags, CMake options, or routes not in the tree.
 - Do not rewrite OpenSpec / Beads to match aspirational future. Update only when code changed.

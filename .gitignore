@@ -18,8 +18,8 @@ test_*.txt
 test_*.bin
 t_*.txt
 
-# Local TLS private keys (generate with certs/generate_certs.sh)
-certs/*-key.pem
+# Local TLS material (generate with ./scripts/gen-certs.sh)
+certs/*.pem
 *.key
 *.pem.key
 
