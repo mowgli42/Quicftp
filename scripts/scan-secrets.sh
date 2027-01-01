@@ -28,7 +28,7 @@ while IFS= read -r -d '' f; do
 done < <(find "$root" -type f -print0)
 
 if [[ "$fail" -ne 0 ]]; then
-  echo "Secrets scan failed. Generate keys locally (certs/generate_certs.sh); do not commit them."
+  echo "Secrets scan failed. Generate keys locally (./scripts/gen-certs.sh); do not commit certs/*.pem."
   exit 1
 fi
 echo "Secrets scan clean (working tree)."

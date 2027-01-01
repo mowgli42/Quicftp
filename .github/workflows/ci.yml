@@ -16,7 +16,16 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libcurl4-openssl-dev libssl-dev cmake g++
+          sudo apt-get install -y -qq libcurl4-openssl-dev libssl-dev cmake g++ openssl
+
+      - name: Verify cert generation script
+        run: |
+          ./scripts/gen-certs.sh
+          test -f certs/ca-cert.pem && test -f certs/server-cert.pem
+          if ./scripts/gen-certs.sh 2>/dev/null; then
+            echo "expected refusal when keys already exist"
+            exit 1
+          fi
 
       - name: Configure
         run: |
