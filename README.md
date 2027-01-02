@@ -264,6 +264,8 @@ docker build -t quicftp-caddy ./docker/caddy
 bash scripts/integration_test.sh
 ```
 
+Gherkin functional scenarios (single bound upload scenario; requires Docker + built client): `pip install -r requirements-dev.txt && pytest -q --gherkin-terminal-reporter features/steps/`
+
 ### Regenerate README screenshots
 ```bash
 # starts a local HTTPS demo WebDAV server, captures CLI output to docs/screenshots/
