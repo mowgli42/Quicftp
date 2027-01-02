@@ -9,6 +9,8 @@ jobs:
   functional:
     name: functional
     runs-on: ubuntu-latest
+    env:
+      QUICFTP_TEST_PORT: "8443"
     steps:
       - uses: actions/checkout@v4
 
