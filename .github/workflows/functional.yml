@@ -1,0 +1,31 @@
+name: functional
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  functional:
+    name: functional
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libcurl4-openssl-dev libssl-dev cmake g++ curl python3-pip
+
+      - name: Build client
+        run: |
+          mkdir -p build
+          cd build
+          cmake -DCMAKE_CXX_COMPILER=g++ -DBUILD_TESTING=OFF ..
+          make -j"$(nproc)"
+
+      - name: Run Gherkin scenarios
+        run: |
+          pip install -r requirements-dev.txt
+          pytest -q --gherkin-terminal-reporter features/steps/
