@@ -1,6 +1,7 @@
 """pytest-bdd steps for features/file-transfer.feature (CI-bound scenarios only)."""
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -8,6 +9,8 @@ import pytest
 from pytest_bdd import given, parsers, scenario, then, when
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_TEST_PORT = os.environ.get("QUICFTP_TEST_PORT", "8443")
+_TEST_REMOTE = f"localhost:{_TEST_PORT}"
 
 
 @scenario("../file-transfer.feature", "Single file upload")
@@ -48,6 +51,7 @@ def local_file_with_content(
 def run_cli_command(bdd_context: dict, command: str) -> None:
     client: Path = bdd_context["client"]
     work: Path = bdd_context["workdir"]
+    command = command.replace("localhost:443", _TEST_REMOTE)
     parts = command.split()
     if parts and parts[0] == "quicftpclient":
         parts[0] = str(client)

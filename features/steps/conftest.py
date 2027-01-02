@@ -1,6 +1,7 @@
 """Shared fixtures for Gherkin functional scenarios (Caddy + built CLI)."""
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -9,6 +10,8 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVER_NAME = "quicftp-functional-server"
+TEST_PORT = os.environ.get("QUICFTP_TEST_PORT", "8443")
+TEST_REMOTE = f"localhost:{TEST_PORT}"
 
 
 @pytest.fixture(scope="module")
@@ -25,11 +28,9 @@ def docker_server() -> str:
             "run",
             "-d",
             "-p",
-            "443:443/udp",
+            f"{TEST_PORT}:443/udp",
             "-p",
-            "443:443/tcp",
-            "-p",
-            "80:80",
+            f"{TEST_PORT}:443/tcp",
             "--name",
             SERVER_NAME,
             "quicftp-caddy",
@@ -38,14 +39,14 @@ def docker_server() -> str:
     )
     for _ in range(15):
         probe = subprocess.run(
-            ["curl", "-sk", "https://localhost:443/"],
+            ["curl", "-sk", f"https://{TEST_REMOTE}/"],
             capture_output=True,
         )
         if probe.returncode == 0:
             break
         time.sleep(2)
     else:
-        pytest.fail("Caddy server did not become ready on https://localhost:443/")
+        pytest.fail(f"Caddy server did not become ready on https://{TEST_REMOTE}/")
     yield SERVER_NAME
     subprocess.run(["docker", "rm", "-f", SERVER_NAME], capture_output=True)
 
